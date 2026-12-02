@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "identifier": "id.govtechtycoon.desktop",
   "build": {
-    "beforeDevCommand": "npm run build:wasm && npm run dev",
+    "beforeDevCommand": "npm run build:wasm && npm run export:godot && npm run dev",
     "devUrl": "http://127.0.0.1:5173",
-    "beforeBuildCommand": "npm run build:desktop",
+    "beforeBuildCommand": "npm run build:wasm && npm run export:godot && npm run build",
     "frontendDist": "../dist"
   },
   "app": {

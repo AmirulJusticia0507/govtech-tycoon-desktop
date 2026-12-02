@@ -12,6 +12,9 @@ var last_mouse := Vector2.ZERO
 
 func _ready() -> void:
 	set_process_input(true)
+	if OS.has_feature("web"):
+		var window := JavaScriptBridge.get_interface("window")
+		window.addEventListener("message", JavaScriptBridge.create_callback(Callable(self, "_on_browser_message")))
 
 func _draw() -> void:
 	var viewport := get_viewport_rect().size
@@ -42,20 +45,34 @@ func _input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			zoom = maxf(zoom - 0.1, 0.65)
 			_scale_map()
+		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			for agency in agencies:
+				if Rect2(agency.position - Vector2(39, 25), Vector2(78, 50)).has_point(to_local(event.position)):
+					if OS.has_feature("web"):
+						JavaScriptBridge.eval("window.parent.postMessage(JSON.stringify({type:'building-selected',agencyId:'%s'}),'*')" % agency.id)
 	elif event is InputEventMouseMotion and dragging:
 		var delta: Vector2 = event.position - last_mouse
 		position += delta
 		last_mouse = event.position
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		for agency in agencies:
-			if Rect2(agency.position - Vector2(39, 25), Vector2(78, 50)).has_point(to_local(event.position)):
-				if OS.has_feature("web"):
-					JavaScriptBridge.eval("window.dispatchEvent(new CustomEvent('govtech:building-selected',{detail:'%s'}))" % agency.id)
 
 func _scale_map() -> void:
 	scale = Vector2.ONE * zoom
 	queue_redraw()
 
 func update_city_state(payload: Array) -> void:
-	agencies = payload
+	var viewport := get_viewport_rect().size
+	agencies.clear()
+	for item in payload:
+		var agency: Dictionary = item.duplicate()
+		agency.position = Vector2(float(agency.x) * viewport.x / 100.0, float(agency.y) * viewport.y / 100.0)
+		agencies.append(agency)
 	queue_redraw()
+
+func _on_browser_message(args: Array) -> void:
+	if args.is_empty():
+		return
+	var message: Variant = JSON.parse_string(args[0].data)
+	if message is Dictionary and message.get("type") == "city-state" and message.get("payload") is String:
+		var payload: Variant = JSON.parse_string(message.payload)
+		if payload is Array:
+			update_city_state(payload)

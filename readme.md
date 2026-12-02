@@ -26,8 +26,12 @@ Game rules and simulation state belong to the C++ engine. The Web Worker loads i
 
 ```sh
 npm ci
+npm run build:wasm
+npm run export:godot
 npm run dev
 ```
+
+The Godot export is optional for the frontend fallback map; the C++/Wasm build is required for live simulation.
 
 For desktop development and packaging, after installing Rust/Cargo, CMake, and Emscripten:
 
@@ -36,7 +40,9 @@ npm run tauri dev
 npm run tauri build
 ```
 
-Tauri builds the C++/Wasm engine before starting the frontend or packaging. Browser-only frontend builds use `npm run build`.
+Tauri builds the C++/Wasm engine and Godot web map before starting the frontend or packaging. Browser-only frontend assets can be compiled with `npm run build`.
+
+During play, `Space` pauses or resumes the simulation, while `1`, `2`, and `3` select 1×, 2×, and 4× speed.
 
 ## Project layout
 

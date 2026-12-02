@@ -8,6 +8,7 @@ export type Agency = {
   capacity: number
   integrated: boolean
   servers: number
+  staff: number
 }
 
 export type Ticket = { id: number; agencyId: string; title: string; age: number }
@@ -17,6 +18,7 @@ export type GameState = {
   day: number
   budget: number
   satisfaction: number
+  cloudResearch: boolean
   speed: 0 | 1 | 2 | 4
   agencies: Agency[]
   tickets: Ticket[]

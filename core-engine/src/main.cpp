@@ -14,6 +14,7 @@ struct Agency {
   const char* short_name;
   int x, y, demand, servers;
   bool integrated;
+  int staff = 0;
 };
 
 struct CitizenTicket {
@@ -35,6 +36,7 @@ struct GameState {
   long long budget = 2'500'000'000LL;
   double satisfaction = 78;
   long long quarterly_base = 500'000'000LL;
+  bool cloud_research = false;
   std::vector<Agency> agencies{
       {"dukcapil", "Dukcapil", "DUK", 25, 32, 74, 2, true},
       {"dinsos", "Dinas Sosial", "SOS", 52, 24, 48, 1, false},
@@ -72,7 +74,7 @@ static std::string string_field(std::string_view source, std::string_view key) {
   return end == std::string_view::npos ? std::string{} : std::string(source.substr(value_start, end - value_start));
 }
 
-static int capacity(const Agency& agency) { return agency.servers * 75; }
+static int capacity(const Agency& agency) { return agency.servers * 75 + agency.staff * 10; }
 
 extern "C" {
 void init_game() { game = GameState{}; rng.seed(42); }
@@ -84,6 +86,7 @@ void load_state(const char* json) {
   game.day = std::max(1, static_cast<int>(number_field(source, "day", game.day)));
   game.budget = static_cast<long long>(number_field(source, "budget", game.budget));
   game.satisfaction = std::clamp(number_field(source, "satisfaction", game.satisfaction), 0.0, 100.0);
+  game.cloud_research = source.find("\"cloudResearch\":true") != std::string_view::npos;
   for (auto& agency : game.agencies) {
     const std::string id = "\"id\":\"" + std::string(agency.id) + "\"";
     const size_t start = source.find(id);
@@ -92,6 +95,7 @@ void load_state(const char* json) {
     const auto object = source.substr(start, end == std::string_view::npos ? source.size() - start : end - start);
     agency.demand = std::max(0, static_cast<int>(number_field(object, "demand", agency.demand)));
     agency.servers = std::max(1, static_cast<int>(number_field(object, "servers", agency.servers)));
+    agency.staff = std::max(0, static_cast<int>(number_field(object, "staff", agency.staff)));
     const size_t integrated = object.find("\"integrated\":");
     if (integrated != std::string_view::npos)
       agency.integrated = object.substr(integrated + 13, 4) == "true";
@@ -136,7 +140,7 @@ void step_tick() {
     agency.demand = std::max(10, agency.demand + (static_cast<int>(rng() % 13) - 6));
     pressure += std::max(0.0, static_cast<double>(agency.demand) / capacity(agency) - 0.8);
     integrated += agency.integrated;
-    upkeep += agency.servers * 2'500'000LL;
+    upkeep += agency.servers * 2'500'000LL + agency.staff * 1'200'000LL;
     if (agency.demand > capacity(agency) && rng() % 4 == 0) {
       const std::string title = std::string("Beban tinggi: ") + agency.name;
       const auto found = std::find_if(game.incidents.begin(), game.incidents.end(), [&](const auto& incident) { return incident.title == title; });
@@ -146,6 +150,7 @@ void step_tick() {
   }
   for (auto& ticket : game.tickets) ++ticket.age;
   game.budget -= upkeep;
+  if (game.cloud_research) game.budget += upkeep / 5;
   game.satisfaction = std::clamp(game.satisfaction + integrated * 0.08 - pressure * 1.5 - game.tickets.size() * 0.05, 0.0, 100.0);
   if (game.day % 90 == 0)
     game.budget += static_cast<long long>(game.quarterly_base * (0.5 + game.satisfaction / 100.0));
@@ -163,6 +168,14 @@ void dispatch_command(const char* command) {
       ++agency.servers;
       game.budget -= 250'000'000LL;
     }
+  } else if (std::strncmp(command, "staff:", 6) == 0 && game.budget >= 60'000'000LL) {
+    for (auto& agency : game.agencies) if (agency.id == std::string(command + 6)) {
+      ++agency.staff;
+      game.budget -= 60'000'000LL;
+    }
+  } else if (std::strcmp(command, "research:cloud") == 0 && !game.cloud_research && game.budget >= 500'000'000LL) {
+    game.cloud_research = true;
+    game.budget -= 500'000'000LL;
   } else if (std::strncmp(command, "resolve:", 8) == 0) {
     const std::string target(command + 8);
     game.incidents.erase(std::remove_if(game.incidents.begin(), game.incidents.end(), [&](const auto& incident) { return incident.title == target; }), game.incidents.end());
@@ -174,14 +187,15 @@ void dispatch_command(const char* command) {
 
 const char* get_state_json() {
   snapshot = "{\"day\":" + std::to_string(game.day) + ",\"budget\":" + std::to_string(game.budget) +
-    ",\"satisfaction\":" + std::to_string(game.satisfaction) + ",\"agencies\":[";
+    ",\"satisfaction\":" + std::to_string(game.satisfaction) + ",\"cloudResearch\":" +
+    (game.cloud_research ? "true" : "false") + ",\"agencies\":[";
   for (size_t i = 0; i < game.agencies.size(); ++i) {
     const auto& a = game.agencies[i];
     if (i) snapshot += ',';
     snapshot += "{\"id\":\"" + std::string(a.id) + "\",\"name\":\"" + a.name +
       "\",\"short\":\"" + a.short_name + "\",\"x\":" + std::to_string(a.x) +
       ",\"y\":" + std::to_string(a.y) + ",\"demand\":" + std::to_string(a.demand) +
-      ",\"capacity\":" + std::to_string(capacity(a)) + ",\"integrated\":" +
+      ",\"capacity\":" + std::to_string(capacity(a)) + ",\"staff\":" + std::to_string(a.staff) + ",\"integrated\":" +
       (a.integrated ? "true" : "false") + ",\"servers\":" + std::to_string(a.servers) + '}';
   }
   snapshot += "],\"tickets\":[";

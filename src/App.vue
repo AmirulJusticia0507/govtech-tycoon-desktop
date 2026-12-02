@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useGameStore } from './stores/game'
 import { onBuildingSelected, updateCityState } from './bridge/godotBridge'
 import './status.css'
 
 const game = useGameStore()
 const selectedId = ref('dukcapil')
+const godotReady = ref(false)
+const godotFrame = ref<HTMLIFrameElement | null>(null)
 const selected = computed(() => game.agencies.find((agency) => agency.id === selectedId.value) ?? game.agencies[0]!)
 const speedMs = computed(() => game.speed ? 1000 / game.speed : 0)
 let timer: number | undefined
 let stopSelection: (() => void) | undefined
+let lastSpeed: 1 | 2 | 4 = 1
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
 
 function runTimer() {
@@ -18,21 +21,43 @@ function runTimer() {
 }
 
 watch(() => game.speed, runTimer)
-watch(() => game.agencies, (agencies) => updateCityState(agencies), { deep: true, immediate: true })
-onMounted(() => { game.startEngine(); void game.load().catch(() => {}); stopSelection = onBuildingSelected((id) => { selectedId.value = id }); runTimer() })
-onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); game.stopEngine() })
+watch(() => game.agencies, (agencies) => updateCityState(agencies, godotFrame.value), { deep: true })
+function sendMapState() { updateCityState(game.agencies, godotFrame.value) }
+function handleShortcut(event: KeyboardEvent) {
+  if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return
+  if (event.code === 'Space') {
+    event.preventDefault()
+    if (game.speed) { lastSpeed = game.speed; game.setSpeed(0) } else game.setSpeed(lastSpeed)
+  } else if (event.key === '1') game.setSpeed(1)
+  else if (event.key === '2') game.setSpeed(2)
+  else if (event.key === '3') game.setSpeed(4)
+}
+onMounted(async () => {
+  game.startEngine()
+  void game.load().catch(() => {})
+  stopSelection = onBuildingSelected((id) => { selectedId.value = id }, () => godotFrame.value)
+  window.addEventListener('keydown', handleShortcut)
+  runTimer()
+  try { godotReady.value = (await fetch('/godot/ready.txt', { cache: 'no-store' })).ok } catch { godotReady.value = false }
+  await nextTick()
+  sendMapState()
+})
+onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); window.removeEventListener('keydown', handleShortcut); game.stopEngine() })
 </script>
 
 <template>
   <main class="command-center">
     <section class="map" aria-label="Peta kota">
       <div class="map-grid"></div>
-      <svg class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <iframe v-if="godotReady" ref="godotFrame" class="godot-frame" src="/godot/index.html" title="Peta kota Godot" @load="sendMapState"></iframe>
+      <svg v-if="!godotReady" class="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <line v-for="agency in game.agencies.filter(a => a.integrated)" :key="agency.id" x1="50" y1="50" :x2="agency.x" :y2="agency.y" />
       </svg>
-      <button v-for="agency in game.agencies" :key="agency.id" class="building" :class="{ active: selectedId === agency.id, hot: agency.demand > agency.capacity }" :style="{ left: `${agency.x}%`, top: `${agency.y}%` }" @click="selectedId = agency.id">
-        <span>{{ agency.short }}</span><small>{{ agency.name }}</small>
-      </button>
+      <template v-if="!godotReady">
+        <button v-for="agency in game.agencies" :key="agency.id" class="building" :class="{ active: selectedId === agency.id, hot: agency.demand > agency.capacity }" :style="{ left: `${agency.x}%`, top: `${agency.y}%` }" @click="selectedId = agency.id">
+          <span>{{ agency.short }}</span><small>{{ agency.name }}</small>
+        </button>
+      </template>
       <div class="map-title"><span class="live-dot"></span> KOTA NUSANTARA <small>NETWORK MAP · HARI {{ game.day }}</small></div>
       <div v-if="game.engineStatus !== 'ready'" class="engine-status">{{ game.engineStatus === 'loading' ? 'Memuat core simulasi C++…' : game.engineError }}</div>
       <div class="map-legend"><span><i class="good"></i>Terintegrasi</span><span><i class="warn"></i>Perlu perhatian</span></div>
@@ -42,7 +67,7 @@ onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); g
       <div class="brand"><div class="brand-mark">GT</div><div><strong>GOVTECH <em>TYCOON</em></strong><small>CITY OPERATIONS CENTER</small></div></div>
       <div class="metric"><small>ANGGARAN KOTA</small><strong>{{ money(game.budget) }}</strong></div>
       <div class="metric"><small>KEPUASAN PUBLIK</small><strong :class="game.satisfaction < 50 ? 'critical' : 'healthy'">{{ game.satisfaction.toFixed(0) }}<i>%</i></strong></div>
-      <div class="metric"><small>ARUS KAS HARIAN</small><strong class="negative">−{{ money(game.agencies.reduce((sum, a) => sum + a.servers * 2_500_000, 0)) }}</strong></div>
+      <div class="metric"><small>ARUS KAS HARIAN</small><strong class="negative">−{{ money(game.agencies.reduce((sum, a) => sum + a.servers * 2_500_000 + a.staff * 1_200_000, 0) * (game.cloudResearch ? 0.8 : 1)) }}</strong></div>
       <div class="clock">HARI {{ String(game.day).padStart(3, '0') }}<small>KUARTAL {{ Math.floor((game.day - 1) / 90) + 1 }}</small></div>
       <div class="speed-controls"><button v-for="speed in [0, 1, 2, 4] as const" :key="speed" :class="{ selected: game.speed === speed }" @click="game.setSpeed(speed)">{{ speed === 0 ? 'Ⅱ' : `${speed}×` }}</button></div>
     </header>
@@ -74,10 +99,11 @@ onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); g
       <div class="load-label"><span>BEBAN LAYANAN</span><strong>{{ Math.round(selected.demand / selected.capacity * 100) }}%</strong></div>
       <div class="meter"><i :style="{ width: `${Math.min(100, selected.demand / selected.capacity * 100)}%` }"></i></div>
       <div class="capacity"><span>{{ selected.demand }} req/s</span><span>KAPASITAS {{ selected.capacity }}</span></div>
-      <div class="detail-actions"><button v-if="!selected.integrated" @click="game.integrate(selected.id)">+ INTEGRASIKAN · Rp150 jt</button><button @click="game.addServer(selected.id)">+ SERVER · Rp250 jt</button></div>
+      <div class="capacity"><span>SERVER {{ selected.servers }} · TEKNISI {{ selected.staff }}</span><span></span></div>
+      <div class="detail-actions"><button v-if="!selected.integrated" @click="game.integrate(selected.id)">+ INTEGRASIKAN · Rp150 jt</button><button @click="game.addServer(selected.id)">+ SERVER · Rp250 jt</button><button @click="game.hireTechnician(selected.id)">+ TEKNISI · Rp60 jt</button></div>
       <div class="connected"><i :class="selected.integrated ? 'good' : 'warn'"></i>{{ selected.integrated ? 'Terhubung ke Data Hub' : 'Belum terintegrasi' }}</div>
     </aside>
 
-    <footer class="bottom-bar"><span><i class="good"></i> SIMULASI AKTIF</span><span>SERVER {{ game.agencies.reduce((sum, a) => sum + a.servers, 0) }} NODE</span><button @click="game.save()">↧ <small>SIMPAN PERMAINAN</small></button></footer>
+    <footer class="bottom-bar"><span><i class="good"></i> SIMULASI AKTIF</span><span>SERVER {{ game.agencies.reduce((sum, a) => sum + a.servers, 0) }} NODE</span><button v-if="!game.cloudResearch" class="research-button" @click="game.researchCloud()">⬡ <small>RISET AUTOSCALING · Rp500 jt</small></button><span v-else class="research-active">CLOUD TIER 1</span><button @click="game.save()">↧ <small>SIMPAN PERMAINAN</small></button></footer>
   </main>
 </template>

@@ -4,12 +4,12 @@ import type { GameState } from '../types'
 
 let simulationWorker: Worker | undefined
 const initialState = (): GameState => ({
-  day: 1, budget: 2_500_000_000, satisfaction: 78, speed: 1,
+  day: 1, budget: 2_500_000_000, satisfaction: 78, cloudResearch: false, speed: 1,
   agencies: [
-    { id: 'dukcapil', name: 'Dukcapil', short: 'DUK', x: 25, y: 32, demand: 74, capacity: 150, integrated: true, servers: 2 },
-    { id: 'dinsos', name: 'Dinas Sosial', short: 'SOS', x: 52, y: 24, demand: 48, capacity: 75, integrated: false, servers: 1 },
-    { id: 'perizinan', name: 'Perizinan', short: 'IZN', x: 73, y: 40, demand: 82, capacity: 75, integrated: false, servers: 1 },
-    { id: 'dishub', name: 'Dishub', short: 'HUB', x: 37, y: 67, demand: 38, capacity: 75, integrated: true, servers: 1 },
+    { id: 'dukcapil', name: 'Dukcapil', short: 'DUK', x: 25, y: 32, demand: 74, capacity: 150, integrated: true, servers: 2, staff: 0 },
+    { id: 'dinsos', name: 'Dinas Sosial', short: 'SOS', x: 52, y: 24, demand: 48, capacity: 75, integrated: false, servers: 1, staff: 0 },
+    { id: 'perizinan', name: 'Perizinan', short: 'IZN', x: 73, y: 40, demand: 82, capacity: 75, integrated: false, servers: 1, staff: 0 },
+    { id: 'dishub', name: 'Dishub', short: 'HUB', x: 37, y: 67, demand: 38, capacity: 75, integrated: true, servers: 1, staff: 0 },
   ],
   tickets: [
     { id: 1, agencyId: 'perizinan', title: 'Permohonan izin belum diproses', age: 1 },
@@ -44,6 +44,8 @@ export const useGameStore = defineStore('game', {
     addServer(id: string) {
       simulationWorker?.postMessage({ type: 'command', value: `server:${id}` })
     },
+    hireTechnician(id: string) { simulationWorker?.postMessage({ type: 'command', value: `staff:${id}` }) },
+    researchCloud() { simulationWorker?.postMessage({ type: 'command', value: 'research:cloud' }) },
     resolveIncident(id: number) { const incident = this.incidents.find((item) => item.id === id); if (incident) simulationWorker?.postMessage({ type: 'command', value: `resolve:${incident.title}` }) },
     resolveTicket(id: number) { simulationWorker?.postMessage({ type: 'command', value: `ticket:${id}` }) },
     async save() {
