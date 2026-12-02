@@ -11,7 +11,7 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 - [X] Add worker/UI commands and a postMessage bridge for UI ↔ C++/Wasm ↔ Godot.
 - [X] Add Godot web export preset and postMessage bridge source.
 - [X] Build Godot web export successfully with the installed Godot version.
-- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside a packaged Tauri webview; packaged app startup still needs runtime inspection.
+- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside a packaged Tauri webview; same-origin CSP was fixed and the package rebuilt, but the updated runtime still needs inspection.
 
 ## 2. Simulation
 
