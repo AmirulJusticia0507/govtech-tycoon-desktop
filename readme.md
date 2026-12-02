@@ -1,41 +1,51 @@
 # GovTech Tycoon — Desktop
 
-GovTech Tycoon is a planned management simulation about modernizing a city's digital public services. The intended desktop build combines a Vue interface, a C++ simulation compiled to WebAssembly, a Godot city map, and a Tauri shell.
+An early desktop management simulation about modernizing a city's digital public services.
 
-> **Project status:** documentation and concept only. This repository does not yet contain application source code, dependency manifests, build scripts, or runnable game features.
+## Current status
 
-## Planned technology
+The repository now contains a Vue command-center prototype, a C++20 simulation source with an Emscripten target, a Tauri 2 desktop shell, and a separate Godot map project. The production frontend builds successfully. The C++/Wasm and desktop builds still need their native toolchains and have not been run here. The HUD currently draws its own map; the Godot web export is not yet embedded.
 
-- **Desktop shell:** Tauri 2 (Rust)
-- **Interface:** Vue 3, TypeScript, Tailwind CSS, and Pinia
-- **Simulation:** C++20 compiled with Emscripten to WebAssembly
-- **City map:** Godot 4 web export
+Game rules and simulation state belong to the C++ engine. The Web Worker loads its Wasm build and sends commands/snapshots. Tauri's small Rust shell only provides desktop file access and window packaging.
 
-These are proposed choices, not implemented or verified dependencies. In particular, the frontend plan is Vue; Next.js is not part of the current architecture.
+## Stack
 
-## Intended gameplay
+- Tauri 2 for the native desktop shell
+- Vue 3, TypeScript, Tailwind CSS 4, and Pinia for the HUD
+- C++20 compiled with Emscripten for game simulation
+- Godot 4 web export for the planned city-map viewport
 
-Players improve public services by connecting government agencies, expanding server and network capacity, managing budgets and staff, and responding to incidents such as outages, traffic surges, and cyberattacks. Public satisfaction (IKM), unresolved citizen tickets, infrastructure health, and the city budget shape progress.
+## Requirements
 
-## Repository today
+- Node.js and npm for the frontend
+- CMake and Emscripten for `npm run build:wasm`
+- Rust for Tauri development and packaging
+- Godot 4 with matching export templates for the map export
 
-```text
-README.md                 Project overview and status
-AGENTS.md                 Guidance for future code contributions
-TODO.md                   Proposed implementation roadmap
-docs/ARCHITECTURE.md      Planned system boundaries and data flow
-docs/DESIGN.md            Gameplay and interface concept
-```
-
-## Development
-
-There is no runnable development or build command yet. The commands below become applicable after the corresponding app, package manifest, and Tauri configuration have been added:
+## Run
 
 ```sh
-npm install
-npm run build:wasm
+npm ci
+npm run dev
+```
+
+For desktop development and packaging, after installing Rust/Cargo, CMake, and Emscripten:
+
+```sh
 npm run tauri dev
 npm run tauri build
 ```
 
-The first implementation milestone is to scaffold the Tauri/Vue app and decide how the Godot web export and Wasm artifacts will be built and served.
+Tauri builds the C++/Wasm engine before starting the frontend or packaging. Browser-only frontend builds use `npm run build`.
+
+## Project layout
+
+```text
+core-engine/       C++ simulation and Emscripten target
+docs/              Architecture, design, and Godot export notes
+godot-map/         Godot city-map source project
+src/               Vue HUD, Pinia store, and Wasm worker
+src-tauri/         Thin Tauri shell and native save-file commands
+```
+
+See [TODO.md](TODO.md) for completed foundation work and remaining tasks. The Godot web export steps are in [docs/GODOT_EXPORT.md](docs/GODOT_EXPORT.md).

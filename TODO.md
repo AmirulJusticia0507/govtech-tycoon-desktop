@@ -1,31 +1,36 @@
 # Roadmap
 
-All items below are planned; none are implemented in the current repository.
+Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has not been validated with its required toolchain.
 
 ## 1. Project foundation
 
-- [ ] Scaffold Tauri 2 with Vue 3, TypeScript, Tailwind CSS, and Pinia.
-- [ ] Add a reproducible frontend development and production build.
-- [ ] Create the C++ simulation project and an Emscripten build target.
-- [ ] Create a minimal Godot map project and document its web export requirements.
-- [ ] Prove a basic message round-trip between UI, simulation worker, and map.
+- [x] Scaffold Tauri 2, Vue 3, TypeScript, Tailwind CSS, and Pinia.
+- [x] Add a reproducible frontend build (`npm ci` then `npm run build`).
+- [x] Add the C++20 simulation project and Emscripten build target.
+- [x] Add the initial Godot map project; document web export steps.
+- [ ] Complete a UI ↔ C++/Wasm ↔ Godot event round-trip in the desktop webview.
 
 ## 2. Simulation
 
-- [ ] Define game state, agency, server, and incident data structures.
-- [ ] Implement tick-based demand, capacity, integration, budget, and satisfaction calculations.
-- [ ] Add incidents with deterministic tests or seedable randomness.
+- [x] Define game, agency, citizen-ticket, and incident data structures in C++.
+- [x] Implement tick-based demand, capacity, integration, budget, satisfaction, quarterly funding, and player commands.
+- [x] Add seedable random incident generation.
+- [ ] Build and exercise the engine with Emscripten; Emscripten is not installed in the current environment.
+- [ ] Add gameplay balance and edge-case checks.
 
 ## 3. Gameplay and interface
 
-- [ ] Build the map view and command-center HUD.
-- [ ] Add agency details, infrastructure purchases, staffing, and data-hub integration.
-- [ ] Show service tickets, incidents, infrastructure health, and budget changes.
-- [ ] Add save/load and a quarterly evaluation loop.
+- [x] Build the command-center HUD and interactive agency map prototype.
+- [x] Add agency selection, integration purchases, server purchases, and ticket/incident actions.
+- [x] Show budget, IKM, service load, tickets, incidents, and infrastructure status.
+- [x] Add browser local save/load and Tauri app-data save/load commands.
+- [ ] Connect the Godot web export in place of the current frontend map prototype.
+- [ ] Add staffing, technology research, and performance settings.
 
 ## 4. Desktop release
 
-- [ ] Implement and validate native save-file handling.
-- [ ] Add desktop controls and performance settings.
-- [ ] Document packaging prerequisites and produce a test build.
-- [ ] Playtest a complete campaign and adjust balance.
+- [x] Add native save-file commands in the thin Tauri shell; simulation rules remain in C++.
+- [ ] Install Rust/Tauri and Emscripten toolchains, then validate desktop save/load and packaging.
+- [ ] Add keyboard shortcuts and desktop graphics settings.
+- [ ] Produce and inspect a packaged desktop build.
+- [ ] Playtest a full campaign and tune the economy.

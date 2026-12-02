@@ -1,0 +1,7 @@
+node_modules/
+dist/
+src-tauri/target/
+core-engine/build/
+public/wasm/
+godot-map/.godot/
+godot-map/.export/

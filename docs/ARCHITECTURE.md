@@ -1,6 +1,6 @@
 # Proposed architecture
 
-This describes a target design, not a currently implemented system. The repository has no application source or build configuration yet.
+The repository now contains an initial implementation of this design. The frontend HUD and C++ engine source are present, but the Godot web export is not yet embedded and the C++/desktop toolchains still need to be validated.
 
 ## Components
 
@@ -10,7 +10,7 @@ This describes a target design, not a currently implemented system. The reposito
 | Pinia store | Current frontend snapshot and UI state |
 | Web Worker + C++/Wasm | Simulation ticks and game-rule calculations off the UI thread |
 | Godot web export | City map rendering, camera movement, and map selection |
-| Tauri + Rust | Desktop window and local save/load integration |
+| Tauri + Rust | Thin desktop shell, window, and local save-file I/O |
 
 ## Data flow
 
@@ -19,7 +19,7 @@ Player controls → Vue UI / Pinia → simulation worker → C++/Wasm
                                       ↓ snapshot
                                   Vue UI / Pinia → Godot map bridge
 Godot selection → map bridge → Vue UI / Pinia
-Save/load request → Tauri command → local save file
+Save/load request → Tauri file command → local save file; restored simulation state returns to C++
 ```
 
 Keep simulation rules independent of rendering and operating-system APIs. The map should render supplied state rather than compute game economy or satisfaction. The UI should communicate with the map through one bridge module rather than calling browser globals from individual components.
