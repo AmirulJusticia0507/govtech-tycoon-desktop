@@ -2,6 +2,8 @@ node_modules/
 dist/
 src-tauri/target/
 core-engine/build/
+core-engine/build-tests/
 public/wasm/
+public/godot/
 godot-map/.godot/
 godot-map/.export/

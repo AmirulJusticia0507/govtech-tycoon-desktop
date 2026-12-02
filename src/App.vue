@@ -8,6 +8,8 @@ const game = useGameStore()
 const selectedId = ref('dukcapil')
 const godotReady = ref(false)
 const godotFrame = ref<HTMLIFrameElement | null>(null)
+const settingsOpen = ref(false)
+const settings = ref({ reduceEffects: false })
 const selected = computed(() => game.agencies.find((agency) => agency.id === selectedId.value) ?? game.agencies[0]!)
 const speedMs = computed(() => game.speed ? 1000 / game.speed : 0)
 let timer: number | undefined
@@ -31,8 +33,14 @@ function handleShortcut(event: KeyboardEvent) {
   } else if (event.key === '1') game.setSpeed(1)
   else if (event.key === '2') game.setSpeed(2)
   else if (event.key === '3') game.setSpeed(4)
+  else if (event.key.toLowerCase() === 'o') settingsOpen.value = !settingsOpen.value
 }
+watch(settings, (value) => localStorage.setItem('govtech-settings', JSON.stringify(value)), { deep: true })
 onMounted(async () => {
+  try {
+    const savedSettings = localStorage.getItem('govtech-settings')
+    if (savedSettings) settings.value = { ...settings.value, ...JSON.parse(savedSettings) }
+  } catch { localStorage.removeItem('govtech-settings') }
   game.startEngine()
   void game.load().catch(() => {})
   stopSelection = onBuildingSelected((id) => { selectedId.value = id }, () => godotFrame.value)
@@ -46,7 +54,7 @@ onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); w
 </script>
 
 <template>
-  <main class="command-center">
+  <main class="command-center" :class="{ 'reduced-effects': settings.reduceEffects }">
     <section class="map" aria-label="Peta kota">
       <div class="map-grid"></div>
       <iframe v-if="godotReady" ref="godotFrame" class="godot-frame" src="/godot/index.html" title="Peta kota Godot" @load="sendMapState"></iframe>
@@ -70,6 +78,7 @@ onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); w
       <div class="metric"><small>ARUS KAS HARIAN</small><strong class="negative">−{{ money(game.agencies.reduce((sum, a) => sum + a.servers * 2_500_000 + a.staff * 1_200_000, 0) * (game.cloudResearch ? 0.8 : 1)) }}</strong></div>
       <div class="clock">HARI {{ String(game.day).padStart(3, '0') }}<small>KUARTAL {{ Math.floor((game.day - 1) / 90) + 1 }}</small></div>
       <div class="speed-controls"><button v-for="speed in [0, 1, 2, 4] as const" :key="speed" :class="{ selected: game.speed === speed }" @click="game.setSpeed(speed)">{{ speed === 0 ? 'Ⅱ' : `${speed}×` }}</button></div>
+      <button class="settings-toggle" title="Pengaturan (O)" @click="settingsOpen = true">⚙</button>
     </header>
 
     <aside class="panel right-panel">
@@ -105,5 +114,14 @@ onUnmounted(() => { if (timer) window.clearInterval(timer); stopSelection?.(); w
     </aside>
 
     <footer class="bottom-bar"><span><i class="good"></i> SIMULASI AKTIF</span><span>SERVER {{ game.agencies.reduce((sum, a) => sum + a.servers, 0) }} NODE</span><button v-if="!game.cloudResearch" class="research-button" @click="game.researchCloud()">⬡ <small>RISET AUTOSCALING · Rp500 jt</small></button><span v-else class="research-active">CLOUD TIER 1</span><button @click="game.save()">↧ <small>SIMPAN PERMAINAN</small></button></footer>
+
+    <div v-if="settingsOpen" class="settings-backdrop" @click.self="settingsOpen = false">
+      <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="panel-heading"><div><small>PREFERENSI DESKTOP</small><h1 id="settings-title">Grafis & performa</h1></div><button class="settings-close" aria-label="Tutup pengaturan" @click="settingsOpen = false">×</button></div>
+        <label class="setting-row"><span><strong>Kurangi efek visual</strong><small>Kurangi efek peta untuk perangkat yang lebih lambat.</small></span><input v-model="settings.reduceEffects" type="checkbox"></label>
+        <div class="setting-note">Pengaturan tersimpan lokal. Gunakan <kbd>O</kbd> untuk membuka panel ini.</div>
+        <button class="settings-done" @click="settingsOpen = false">SELESAI</button>
+      </section>
+    </div>
   </main>
 </template>

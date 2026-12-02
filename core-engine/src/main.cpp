@@ -217,4 +217,6 @@ const char* get_state_json() {
 }
 }
 
+#ifndef GOVTECH_NO_MAIN
 int main() { init_game(); return 0; }
+#endif

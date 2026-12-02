@@ -9,15 +9,18 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 - [x] Add the C++20 simulation project and Emscripten build target.
 - [x] Add the initial Godot map project; document web export steps.
 - [x] Add worker/UI commands and a postMessage bridge for UI ↔ C++/Wasm ↔ Godot.
-- [ ] Validate the complete event round-trip in a packaged desktop webview.
+- [x] Add Godot web export preset and postMessage bridge source.
+- [x] Build Godot web export successfully with the installed Godot version.
+- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside Tauri after installing the toolchains.
 
 ## 2. Simulation
 
 - [x] Define game, agency, citizen-ticket, and incident data structures in C++.
 - [x] Implement tick-based demand, capacity, integration, budget, satisfaction, quarterly funding, and player commands.
 - [x] Add seedable random incident generation.
-- [ ] Build and exercise the engine with Emscripten; Emscripten is not installed in the current environment.
-- [ ] Add gameplay balance and edge-case checks.
+- [x] Add native C++ edge-case and deterministic-seed self-tests (`npm run test:engine`).
+- [ ] Run C++ self-tests and Emscripten build; CMake, a C++ compiler, and Emscripten are unavailable in this environment.
+- [ ] Balance the economy through a full playtest after the desktop build runs.
 
 ## 3. Gameplay and interface
 
@@ -27,13 +30,13 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 - [x] Add browser local save/load and Tauri app-data save/load commands.
 - [x] Add the Godot export preset and conditional map embedding.
 - [x] Add technician hiring and a cloud autoscaling research upgrade.
-- [ ] Add graphics and performance settings.
+- [x] Add a persisted reduced-effects graphics/performance setting.
 
 ## 4. Desktop release
 
 - [x] Add native save-file commands in the thin Tauri shell; simulation rules remain in C++.
 - [ ] Install Rust/Tauri and Emscripten toolchains, then validate desktop save/load and packaging.
 - [x] Add keyboard shortcuts for pause and simulation speed.
-- [ ] Add desktop graphics settings.
-- [ ] Produce and inspect a packaged desktop build.
-- [ ] Playtest a full campaign and tune the economy.
+- [x] Add a local desktop graphics/performance preference.
+- [ ] Produce and inspect a packaged desktop build; Rust/Cargo is unavailable in this environment.
+- [ ] Playtest a full campaign and tune the economy in the packaged build.

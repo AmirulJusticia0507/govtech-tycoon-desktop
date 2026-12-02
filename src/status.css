@@ -3,3 +3,7 @@
 .detail-actions{display:grid;grid-template-columns:1fr 1fr}
 .research-button{color:#e4bd6a!important}
 .research-active{color:#5edab2!important}
+.settings-toggle,.settings-close{background:#101f2c;border:1px solid #2c414f;color:#9eb0bb;width:31px;height:30px}
+.settings-backdrop{position:absolute;z-index:6;inset:0;background:#02070bc9;display:grid;place-items:center}
+.settings-dialog{width:min(420px,90vw);padding:22px;background:#0c1925;border:1px solid #314755;box-shadow:0 20px 70px #0009}
+.settings-close{font-size:19px}.setting-row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-block:1px solid #20313f}.setting-row strong,.setting-row small{display:block}.setting-row strong{font-weight:550}.setting-row small{font-size:10px;color:#8296a3;margin-top:6px}.setting-row input{accent-color:#49d5ad;width:17px;height:17px}.setting-note{color:#7f939f;font-size:10px;margin:14px 0}.setting-note kbd{border:1px solid #344957;padding:2px 5px;color:#c6d6de}.settings-done{padding:9px 15px;background:#12302e;border:1px solid #286052;color:#5edab2;font-size:10px;letter-spacing:.8px}.reduced-effects .map-grid{opacity:.12}.reduced-effects .map:after{display:none}.reduced-effects .building,.reduced-effects .panel{box-shadow:none}

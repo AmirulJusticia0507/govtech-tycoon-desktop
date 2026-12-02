@@ -7,6 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vue-tsc -b && vite build",
     "build:desktop": "npm run build:wasm && npm run build",
+    "test:engine": "cmake -S core-engine -B core-engine/build-tests -DBUILD_TESTING=ON && cmake --build core-engine/build-tests && ctest --test-dir core-engine/build-tests --output-on-failure",
     "preview": "vite preview --host 127.0.0.1",
     "build:wasm": "emcmake cmake -S core-engine -B core-engine/build -DCMAKE_BUILD_TYPE=Release && cmake --build core-engine/build",
     "export:godot": "node scripts/export-godot.mjs",

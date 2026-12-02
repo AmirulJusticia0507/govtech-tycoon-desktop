@@ -40,6 +40,12 @@ npm run tauri dev
 npm run tauri build
 ```
 
+Run the deterministic and edge-case simulation checks with a native C++20 compiler and CMake:
+
+```sh
+npm run test:engine
+```
+
 Tauri builds the C++/Wasm engine and Godot web map before starting the frontend or packaging. Browser-only frontend assets can be compiled with `npm run build`.
 
 During play, `Space` pauses or resumes the simulation, while `1`, `2`, and `3` select 1×, 2×, and 4× speed.
