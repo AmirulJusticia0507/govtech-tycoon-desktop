@@ -19,6 +19,14 @@ Keep this architecture aligned with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 Validate actual interfaces against the implementation before documenting them as established contracts.
 
+## Task completion workflow
+
+- After completing each requested task, review the changed files and commit the finished work with a concise, relevant commit message.
+- Push that commit to the current task branch, then continue to the next clearly defined task in the active request without waiting for confirmation.
+- Do not commit unrelated user changes. If the worktree contains pre-existing changes, keep them out of the commit unless they are part of the task.
+- Do not force-push, rewrite published history, or push to a protected/default branch when repository policy forbids it. If the required push is unavailable or unsafe, report the specific blocker and leave the commit ready for review.
+- Follow higher-priority safety, permission, and repository policies. This workflow does not authorize destructive actions or bypass required approval for restricted operations.
+
 ## UI direction
 
 The proposed visual direction is a dark command-center interface. Use clear status colors and ensure HUD overlays do not block map interactions except where controls are active.
