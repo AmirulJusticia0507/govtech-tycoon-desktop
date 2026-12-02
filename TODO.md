@@ -11,7 +11,7 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 - [X] Add worker/UI commands and a postMessage bridge for UI ↔ C++/Wasm ↔ Godot.
 - [X] Add Godot web export preset and postMessage bridge source.
 - [X] Build Godot web export successfully with the installed Godot version.
-- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside a packaged Tauri webview; MSVC Build Tools are still missing.
+- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside a packaged Tauri webview; packaged app startup still needs runtime inspection.
 
 ## 2. Simulation
 
@@ -37,8 +37,8 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 
 - [X] Add native save-file commands in the thin Tauri shell; simulation rules remain in C++.
 - [x] Install Rust/Cargo and Emscripten toolchains.
-- [ ] Install MSVC C++ Build Tools and Windows SDK, then validate desktop save/load and packaging.
+- [x] Install MSVC C++ Build Tools and Windows SDK; native desktop executable compiles.
 - [X] Add keyboard shortcuts for pause and simulation speed.
 - [X] Add a local desktop graphics/performance preference.
-- [ ] Produce and inspect a packaged desktop build; MSVC `link.exe` and Windows SDK are missing.
-- [ ] Playtest a full campaign and verify the economy in the packaged build.
+- [x] Produce and inspect Windows MSI and NSIS desktop packages (x64).
+- [ ] Playtest a full interactive campaign and verify the economy in the packaged build.

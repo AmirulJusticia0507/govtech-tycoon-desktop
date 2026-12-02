@@ -1,6 +1,7 @@
 node_modules/
 dist/
 src-tauri/target/
+src-tauri/gen/
 core-engine/build/
 core-engine/build-tests/
 public/wasm/

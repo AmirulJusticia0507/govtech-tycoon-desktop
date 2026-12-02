@@ -1,6 +1,6 @@
 # Economy playtest
 
-The desktop package is currently blocked because the Windows MSVC linker and SDK are not installed. To tune the economy before that package is available, `npm run test:engine` runs a deterministic one-year C++ simulation through Emscripten and Node.
+A Windows x64 desktop package is now available as MSI and NSIS installers. `npm run test:engine` also runs a deterministic one-year C++ simulation through Emscripten and Node. The executable initially exited with code 101 because the sandbox denied access to the Tauri app-data directory. It stays running when launched outside the sandbox and creates a GovTech Tycoon window, but the window was minimized and could not be inspected through the available UI control session. The packaged HUD ? Wasm ? Godot round-trip, native save/load, and interactive campaign therefore remain unverified.
 
 ## Scenario
 
