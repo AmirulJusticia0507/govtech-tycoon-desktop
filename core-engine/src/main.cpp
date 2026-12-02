@@ -35,7 +35,7 @@ struct GameState {
   int day = 1;
   long long budget = 2'500'000'000LL;
   double satisfaction = 78;
-  long long quarterly_base = 500'000'000LL;
+  long long quarterly_base = 900'000'000LL;
   bool cloud_research = false;
   std::vector<Agency> agencies{
       {"dukcapil", "Dukcapil", "DUK", 25, 32, 74, 2, true},

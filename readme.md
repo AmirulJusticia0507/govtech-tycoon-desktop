@@ -4,7 +4,7 @@ An early desktop management simulation about modernizing a city's digital public
 
 ## Current status
 
-The repository now contains a Vue command-center prototype, a C++20 simulation source with an Emscripten target, a Tauri 2 desktop shell, and a separate Godot map project. The production frontend builds successfully. The C++/Wasm and desktop builds still need their native toolchains and have not been run here. The HUD currently draws its own map; the Godot web export is not yet embedded.
+The repository now contains a Vue command-center prototype, a C++20 simulation source with an Emscripten target, a Tauri 2 desktop shell, and a separate Godot map project. The frontend, Godot web export, Emscripten build, and deterministic C++ campaign checks have passed. The Godot map loads when its export marker is present. The desktop build still needs Visual Studio C++ Build Tools and the Windows SDK; the packaged round-trip has not been verified.
 
 Game rules and simulation state belong to the C++ engine. The Web Worker loads its Wasm build and sends commands/snapshots. Tauri's small Rust shell only provides desktop file access and window packaging.
 
@@ -41,7 +41,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-Run the deterministic and edge-case simulation checks with a native C++20 compiler and CMake:
+Run deterministic C++ edge-case checks and the seeded one-year economy scenario through Emscripten and Node:
 
 ```sh
 npm run test:engine
@@ -61,4 +61,4 @@ src/               Vue HUD, Pinia store, and Wasm worker
 src-tauri/         Thin Tauri shell and native save-file commands
 ```
 
-See [TODO.md](TODO.md) for completed foundation work and remaining tasks. The Godot web export steps are in [docs/GODOT_EXPORT.md](docs/GODOT_EXPORT.md).
+See [TODO.md](TODO.md) for completed foundation work and remaining tasks. Economy test results are in [docs/PLAYTEST.md](docs/PLAYTEST.md), and Godot export instructions are in [docs/GODOT_EXPORT.md](docs/GODOT_EXPORT.md).
