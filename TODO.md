@@ -11,15 +11,15 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 - [x] Add worker/UI commands and a postMessage bridge for UI ↔ C++/Wasm ↔ Godot.
 - [x] Add Godot web export preset and postMessage bridge source.
 - [x] Build Godot web export successfully with the installed Godot version.
-- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside Tauri after installing the toolchains.
+- [ ] Validate C++/Wasm ↔ HUD ↔ Godot round-trip inside a packaged Tauri webview.
 
 ## 2. Simulation
 
 - [x] Define game, agency, citizen-ticket, and incident data structures in C++.
 - [x] Implement tick-based demand, capacity, integration, budget, satisfaction, quarterly funding, and player commands.
 - [x] Add seedable random incident generation.
-- [x] Add native C++ edge-case and deterministic-seed self-tests (`npm run test:engine`).
-- [ ] Run C++ self-tests and Emscripten build; CMake, a C++ compiler, and Emscripten are unavailable in this environment.
+- [x] Add and run C++ edge-case and deterministic-seed self-tests through Emscripten/Node (`npm run test:engine`).
+- [x] Build the C++ simulation as a worker-ready Wasm module (`npm run build:wasm`).
 - [ ] Balance the economy through a full playtest after the desktop build runs.
 
 ## 3. Gameplay and interface
@@ -35,8 +35,9 @@ Legend: `[x]` source/configuration is present; `[ ]` remains unfinished or has n
 ## 4. Desktop release
 
 - [x] Add native save-file commands in the thin Tauri shell; simulation rules remain in C++.
-- [ ] Install Rust/Tauri and Emscripten toolchains, then validate desktop save/load and packaging.
+- [x] Install Rust/Cargo and Emscripten toolchains.
+- [ ] Install MSVC C++ Build Tools and Windows SDK, then validate desktop save/load and packaging.
 - [x] Add keyboard shortcuts for pause and simulation speed.
 - [x] Add a local desktop graphics/performance preference.
-- [ ] Produce and inspect a packaged desktop build; Rust/Cargo is unavailable in this environment.
+- [ ] Produce and inspect a packaged desktop build; MSVC `link.exe`/Windows SDK are missing.
 - [ ] Playtest a full campaign and tune the economy in the packaged build.

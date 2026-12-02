@@ -18,8 +18,9 @@ Game rules and simulation state belong to the C++ engine. The Web Worker loads i
 ## Requirements
 
 - Node.js and npm for the frontend
-- CMake and Emscripten for `npm run build:wasm`
-- Rust for Tauri development and packaging
+- Emscripten SDK activated in the current terminal for `npm run build:wasm` and `npm run test:engine`
+- CMake for the optional CMake-native targets under `core-engine/`
+- Rust plus Visual Studio C++ Build Tools and Windows SDK for Tauri development and packaging
 - Godot 4 with matching export templates for the map export
 
 ## Run
